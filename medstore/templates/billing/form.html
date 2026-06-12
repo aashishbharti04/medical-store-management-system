@@ -1,0 +1,51 @@
+{% extends 'components/shell.html' %}
+{% from 'components/formfield.html' import render_field %}
+{% from 'components/icons.html' import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<div class="form-grid" style="align-items:start;">
+  <div class="card">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        {{ render_field(form.customer_name, list="medicine-customers") }}
+        {{ render_field(form.medicine_name, list="medicine-options") }}
+        {{ render_field(form.quantity) }}
+      </div>
+      <datalist id="medicine-options">
+        {% for m in medicines %}<option value="{{ m.name }}">{% endfor %}
+      </datalist>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        {{ form.submit(class="btn btn-primary") }}
+        <a class="btn btn-ghost" href="{{ url_for('billing.index') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Available medicines</h2>
+    {% if medicines %}
+      <div class="table-wrap" style="border:none;">
+        <table style="min-width:auto;">
+          <thead><tr><th>Name</th><th>Price (incl. tax)</th><th>Stock</th></tr></thead>
+          <tbody>
+            {% for m in medicines %}
+              <tr>
+                <td>{{ m.name }}</td>
+                <td>₹{{ '%.2f'|format((m.unit_cost + m.gst + m.sgst)|float) }}</td>
+                <td><span class="badge {{ 'badge-success' if m.stock > 0 else 'badge-danger' }}">{{ m.stock }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">{{ icon('pill') }}<p>No medicines in the catalogue yet.</p>
+        <a class="btn btn-ghost" href="{{ url_for('medicines.new') }}">Add medicine</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'components/shell.html' %}
+{% from 'components/icons.html' import icon %}
+{% block title %}Patients{% endblock %}
+{% block heading %}Patients{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Patients</h1><p style="color:var(--text-muted);margin:0;">{{ patients|length }} record(s)</p></div>
+  <div class="spacer"></div>
+  <form method="get" style="display:flex;gap:.5rem;">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search by name…" aria-label="Search patients" style="min-width:200px;">
+    <button class="btn btn-ghost" type="submit">{{ icon('search') }}</button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('patients.new') }}">{{ icon('plus') }} Add patient</a>
+</div>
+
+{% if patients %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Age</th><th>Doctor</th><th>Phone</th><th>Address</th><th></th></tr></thead>
+      <tbody>
+        {% for p in patients %}
+          <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.age }}</td>
+            <td>{{ p.doctor_consulted or '—' }}</td>
+            <td>{{ p.phone or '—' }}</td>
+            <td>{{ p.address or '—' }}</td>
+            <td style="text-align:right;">
+              <form method="post" action="{{ url_for('patients.delete', patient_id=p.id) }}" data-confirm="Delete patient '{{ p.name }}'?" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete {{ p.name }}">{{ icon('trash') }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    {{ icon('user') }}
+    <h2>No patients{{ ' match your search' if search else ' yet' }}</h2>
+    <p>{{ 'Try a different search term.' if search else 'Add your first patient record to get started.' }}</p>
+    <a class="btn btn-primary" href="{{ url_for('patients.new') }}">{{ icon('plus') }} Add patient</a>
+  </div>
+{% endif %}
+{% endblock %}

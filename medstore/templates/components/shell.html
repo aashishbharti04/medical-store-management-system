@@ -1,0 +1,50 @@
+{# Authenticated app shell: sidebar + topbar + content + footer. #}
+{% extends 'base.html' %}
+{% from 'components/icons.html' import icon %}
+
+{% block body %}
+<div class="sidebar-backdrop"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="brand"><span class="brand-mark">M</span> {{ brand }}</div>
+    {% set nav = [
+      ('dashboard.index', 'grid', 'Dashboard'),
+      ('patients.index', 'user', 'Patients'),
+      ('customers.index', 'users', 'Customers'),
+      ('medicines.index', 'pill', 'Medicines'),
+      ('billing.index', 'receipt', 'Billing'),
+      ('employees.index', 'briefcase', 'Employees'),
+    ] %}
+    <nav>
+      {% for endpoint, ico, label in nav %}
+        <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.split('.')[0] == endpoint.split('.')[0] }}"
+           href="{{ url_for(endpoint) }}">
+          {{ icon(ico) }} <span>{{ label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    <div style="margin-top:auto;">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">{{ icon('logout') }} <span>Sign out</span></a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open navigation">{{ icon('menu') }}</button>
+      <strong>{% block heading %}{% endblock %}</strong>
+      <div class="spacer"></div>
+      {% if current_user.is_authenticated %}
+        <span class="badge">{{ current_user.username }}</span>
+      {% endif %}
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme">{{ icon('sun') }}</button>
+    </header>
+
+    <main class="content" id="main-content">
+      {% include 'components/flashes.html' %}
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include 'components/footer.html' %}
+  </div>
+</div>
+{% endblock %}

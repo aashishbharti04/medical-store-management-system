@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'components/formfield.html' import render_field %}
+{% block title %}Sign in{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card card">
+    <div class="brand"><span class="brand-mark" style="width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;background:linear-gradient(135deg,#0ea5a4,#0f766e);color:#fff;">M</span> {{ brand }}</div>
+    <h1 style="text-align:center;font-size:1.3rem;">Welcome back</h1>
+    <p style="text-align:center;color:var(--text-muted);">Sign in to your dashboard</p>
+
+    {% include 'components/flashes.html' %}
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-field" style="margin-bottom:1rem;">{{ render_field(form.username, autofocus=true, autocomplete="username") }}</div>
+      <div class="form-field" style="margin-bottom:1.25rem;">{{ render_field(form.password, autocomplete="current-password") }}</div>
+      {{ form.submit(class="btn btn-primary", style="width:100%;") }}
+    </form>
+
+    <p style="text-align:center;margin-top:1.25rem;color:var(--text-muted);font-size:.85rem;">
+      Default seed login: <code>admin</code> / your <code>ADMIN_PASSWORD</code>
+    </p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% endblock %}

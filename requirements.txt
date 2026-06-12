@@ -1,0 +1,18 @@
+# ---- Core runtime dependencies ----
+Flask==3.1.2
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+Flask-Limiter==4.1.1
+Flask-Compress==1.24
+WTForms==3.2.1
+python-dotenv==1.0.1
+email-validator==2.2.0
+
+# ---- Database drivers (SQLite ships with Python; the rest are optional) ----
+# Install one of these only if you point DATABASE_URL at MySQL:
+mysql-connector-python==8.4.0
+PyMySQL==1.2.0
+
+# ---- Security ----
+bcrypt==4.3.0

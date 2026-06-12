@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medstore"
+version = "1.0.0"
+description = "A secure, production-ready Medical Store Management System with a Flask web dashboard and CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Aashish Bharti", email = "aashish@marketdoctorsonline.com" }]
+keywords = ["medical-store", "pharmacy", "flask", "management-system", "inventory", "billing"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Framework :: Flask",
+    "Topic :: Office/Business",
+]
+
+[project.urls]
+Homepage = "https://github.com/aashishbharti04/medical-store-management-system"
+Repository = "https://github.com/aashishbharti04/medical-store-management-system"
+Issues = "https://github.com/aashishbharti04/medical-store-management-system/issues"
+
+[project.scripts]
+medstore-cli = "medstore.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["medstore*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["legacy", "document", "source code"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4"]
+# S101: assert is fine in tests; handled per-file below.
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"scripts/*" = ["S105", "S106"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+extend-exclude = "/(legacy|document|source code)/"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

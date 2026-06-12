@@ -1,0 +1,24 @@
+{% extends 'components/shell.html' %}
+{% from 'components/formfield.html' import render_field %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<div class="card" style="max-width:720px;">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      {{ render_field(form.name) }}
+      {{ render_field(form.profession) }}
+      {{ render_field(form.salary) }}
+      {{ render_field(form.phone) }}
+      {{ render_field(form.address, full=true) }}
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn btn-ghost" href="{{ url_for('employees.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

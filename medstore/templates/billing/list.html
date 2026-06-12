@@ -1,0 +1,42 @@
+{% extends 'components/shell.html' %}
+{% from 'components/icons.html' import icon %}
+{% block title %}Billing{% endblock %}
+{% block heading %}Billing{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Billing</h1><p style="color:var(--text-muted);margin:0;">{{ bills|length }} bill(s)</p></div>
+  <div class="spacer"></div>
+  <a class="btn btn-primary" href="{{ url_for('billing.new') }}">{{ icon('plus') }} New bill</a>
+</div>
+
+{% if bills %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for b in bills %}
+          <tr>
+            <td>{{ b.id }}</td>
+            <td><strong>{{ b.customer_name }}</strong></td>
+            <td>
+              {% for item in b.items %}
+                <span class="badge">{{ item.medicine_name }} ×{{ item.quantity }}</span>
+              {% endfor %}
+            </td>
+            <td>₹{{ '%.2f'|format(b.total_amount|float) }}</td>
+            <td>{{ b.created_at.strftime('%d %b %Y, %H:%M') if b.created_at }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    {{ icon('receipt') }}
+    <h2>No bills yet</h2>
+    <p>Create a bill against a customer and the medicines they purchased.</p>
+    <a class="btn btn-primary" href="{{ url_for('billing.new') }}">{{ icon('plus') }} New bill</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'components/shell.html' %}
+{% from 'components/icons.html' import icon %}
+{% block title %}Customers{% endblock %}
+{% block heading %}Customers{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Customers</h1><p style="color:var(--text-muted);margin:0;">{{ customers|length }} account(s)</p></div>
+  <div class="spacer"></div>
+  <a class="btn btn-primary" href="{{ url_for('customers.new') }}">{{ icon('plus') }} Add customer</a>
+</div>
+
+{% if customers %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Account #</th><th>Name</th><th>Age</th><th>Phone</th><th>Balance</th><th></th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+          <tr>
+            <td><span class="badge">{{ c.account_number }}</span></td>
+            <td><strong>{{ c.name }}</strong></td>
+            <td>{{ c.age or '—' }}</td>
+            <td>{{ c.phone or '—' }}</td>
+            <td>₹{{ '%.2f'|format(c.balance_amount|float) }}</td>
+            <td style="text-align:right;">
+              <form method="post" action="{{ url_for('customers.delete', customer_id=c.id) }}" data-confirm="Delete customer '{{ c.name }}'?" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete {{ c.name }}">{{ icon('trash') }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    {{ icon('users') }}
+    <h2>No customers yet</h2>
+    <p>Create a customer account to start billing.</p>
+    <a class="btn btn-primary" href="{{ url_for('customers.new') }}">{{ icon('plus') }} Add customer</a>
+  </div>
+{% endif %}
+{% endblock %}

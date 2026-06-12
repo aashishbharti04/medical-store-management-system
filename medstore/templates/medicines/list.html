@@ -1,0 +1,49 @@
+{% extends 'components/shell.html' %}
+{% from 'components/icons.html' import icon %}
+{% block title %}Medicines{% endblock %}
+{% block heading %}Medicines{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Medicines</h1><p style="color:var(--text-muted);margin:0;">{{ medicines|length }} item(s) in catalogue</p></div>
+  <div class="spacer"></div>
+  <form method="get" style="display:flex;gap:.5rem;">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search medicine…" aria-label="Search medicines" style="min-width:200px;">
+    <button class="btn btn-ghost" type="submit">{{ icon('search') }}</button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('medicines.new') }}">{{ icon('plus') }} Add medicine</a>
+</div>
+
+{% if medicines %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Code</th><th>Unit cost</th><th>GST</th><th>SGST</th><th>Stock</th><th></th></tr></thead>
+      <tbody>
+        {% for m in medicines %}
+          <tr>
+            <td><strong>{{ m.name }}</strong></td>
+            <td><span class="badge">{{ m.code }}</span></td>
+            <td>₹{{ '%.2f'|format(m.unit_cost|float) }}</td>
+            <td>{{ m.gst }}</td>
+            <td>{{ m.sgst }}</td>
+            <td><span class="badge {{ 'badge-success' if m.stock > 0 else 'badge-danger' }}">{{ m.stock }}</span></td>
+            <td style="text-align:right;">
+              <form method="post" action="{{ url_for('medicines.delete', medicine_id=m.id) }}" data-confirm="Delete '{{ m.name }}'?" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete {{ m.name }}">{{ icon('trash') }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    {{ icon('pill') }}
+    <h2>No medicines{{ ' match your search' if search else ' yet' }}</h2>
+    <p>{{ 'Try another term.' if search else 'Add medicines to your catalogue to start billing.' }}</p>
+    <a class="btn btn-primary" href="{{ url_for('medicines.new') }}">{{ icon('plus') }} Add medicine</a>
+  </div>
+{% endif %}
+{% endblock %}

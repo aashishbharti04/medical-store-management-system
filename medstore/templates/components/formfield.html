@@ -1,0 +1,12 @@
+{# Render a WTForms field with label + errors. #}
+{% macro render_field(field, full=false) %}
+  <div class="form-field {{ 'full' if full }}">
+    {{ field.label }}
+    {{ field(class="input", **kwargs) }}
+    {% if field.errors %}
+      {% for error in field.errors %}
+        <span class="field-error">{{ error }}</span>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}

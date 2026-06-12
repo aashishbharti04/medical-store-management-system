@@ -1,0 +1,73 @@
+{% extends 'components/shell.html' %}
+{% from 'components/icons.html' import icon %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p style="color:var(--text-muted);margin:0;">Key metrics across your medical store.</p>
+  </div>
+  <div class="spacer"></div>
+  <a class="btn btn-primary" href="{{ url_for('billing.new') }}">{{ icon('plus') }} New bill</a>
+</div>
+
+{% set cards = [
+  ('Patients', stats.patients, 'user', url_for('patients.index')),
+  ('Customers', stats.customers, 'users', url_for('customers.index')),
+  ('Medicines', stats.medicines, 'pill', url_for('medicines.index')),
+  ('Employees', stats.employees, 'briefcase', url_for('employees.index')),
+  ('Bills', stats.bills, 'receipt', url_for('billing.index')),
+] %}
+<div class="stat-grid">
+  {% for label, value, ico, href in cards %}
+    <a class="card stat-card" href="{{ href }}" style="text-decoration:none;color:inherit;animation-delay:{{ loop.index0 * 40 }}ms;">
+      <div class="stat-icon">{{ icon(ico) }}</div>
+      <div>
+        <div class="stat-value">{{ value }}</div>
+        <div class="stat-label">{{ label }}</div>
+      </div>
+    </a>
+  {% endfor %}
+  <div class="card stat-card" style="animation-delay:200ms;">
+    <div class="stat-icon">{{ icon('receipt') }}</div>
+    <div>
+      <div class="stat-value">₹{{ '%.2f'|format(stats.revenue|float) }}</div>
+      <div class="stat-label">Total revenue</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="page-head" style="margin-bottom:1rem;">
+    <h2 style="margin:0;">Recent bills</h2>
+    <div class="spacer"></div>
+    <a href="{{ url_for('billing.index') }}">View all</a>
+  </div>
+  {% if recent_bills %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for bill in recent_bills %}
+            <tr>
+              <td>{{ bill.id }}</td>
+              <td>{{ bill.customer_name }}</td>
+              <td>{{ bill.items|length }}</td>
+              <td>₹{{ '%.2f'|format(bill.total_amount|float) }}</td>
+              <td>{{ bill.created_at.strftime('%d %b %Y') if bill.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {{ icon('inbox') }}
+      <p>No bills yet. Create your first bill to see it here.</p>
+      <a class="btn btn-primary" href="{{ url_for('billing.new') }}">{{ icon('plus') }} New bill</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
